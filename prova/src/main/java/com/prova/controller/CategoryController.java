@@ -2,6 +2,7 @@ package com.prova.controller;
 
 import com.prova.dto.request.CategoryRequest;
 import com.prova.dto.response.CategoryResponse;
+import com.prova.exception.CategoryNotFound;
 import com.prova.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

@@ -3,6 +3,8 @@ package com.prova.controller;
 import com.prova.dto.request.OrderRequest;
 import com.prova.dto.request.OrderUpdateRequest;
 import com.prova.dto.response.OrderResponse;
+import com.prova.exception.CategoryNotFound;
+import com.prova.exception.OrderNotFound;
 import com.prova.service.OrderService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Null;
@@ -36,19 +38,31 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<OrderResponse> getOrder(@PathVariable Long id) {
-        return ResponseEntity.ok(orderService.getOrder(id));
+    public ResponseEntity<Object> getOrder(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(orderService.getOrder(id));
+        } catch (OrderNotFound e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<OrderResponse> updateOrder(@PathVariable Long id, @RequestBody OrderUpdateRequest request) {
-        return ResponseEntity.ok(orderService.updateOrder(id, request));
+    public ResponseEntity<Object> updateOrder(@PathVariable Long id, @RequestBody OrderUpdateRequest request) {
+        try {
+            return ResponseEntity.ok(orderService.updateOrder(id, request));
+        } catch (CategoryNotFound | OrderNotFound e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Object> deleteOrder(@PathVariable Long id) {
-        orderService.deleteOrder(id);
-
-        return ResponseEntity.ok(null);
+        try {
+            orderService.deleteOrder(id);
+            return ResponseEntity.ok(null);
+        } catch (OrderNotFound e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
     }
 }
